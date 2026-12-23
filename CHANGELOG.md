@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- A Huawei sign-in server that never answers no longer blocks the integration for up to five minutes: every token request now gives up after 15 seconds.
+
 ## [1.0.1] - 2026-10-26
 
 ### Added
