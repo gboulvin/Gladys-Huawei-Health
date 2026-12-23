@@ -17,6 +17,10 @@ export const TOKEN_URL = 'https://oauth-login.cloud.huawei.com/oauth2/v3/token';
 // of a sync makes every following request fail.
 const EXPIRY_MARGIN_MS = 5 * 60 * 1000;
 
+// `fetch` alone waits up to 5 minutes for a silent server: every token request
+// gives up after this deadline.
+const REQUEST_TIMEOUT_MS = 15_000;
+
 export class HuaweiAuthError extends Error {
   constructor(message, { status, code, needsReconnect = false } = {}) {
     super(message);
@@ -51,11 +55,14 @@ async function postToken(fetchImpl, params) {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams(params).toString(),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   let payload = {};
   try {
     payload = await response.json();
-  } catch {
+  } catch (err) {
+    // A body cut by the deadline is not an empty answer.
+    if (err?.name === 'TimeoutError') throw err;
     // Huawei answers JSON on success and on 400; anything else is a gateway error.
   }
   if (!response.ok || !payload.access_token) {

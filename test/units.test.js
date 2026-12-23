@@ -6,7 +6,13 @@ import { account } from '../src/devices/account.js';
 import { clockTime, dayString, fieldValue, pointTime, utcOffset } from '../src/health.js';
 import { HuaweiHealthClient } from '../src/huawei/client.js';
 import { scopesFor } from '../src/huawei/dataTypes.js';
-import { buildAuthorizeUrl, decodeIdToken, generateState, isExpired } from '../src/huawei/oauth.js';
+import {
+  buildAuthorizeUrl,
+  decodeIdToken,
+  generateState,
+  isExpired,
+  refreshAccessToken,
+} from '../src/huawei/oauth.js';
 import { LANGUAGES, MESSAGES, message } from '../src/i18n.js';
 import { idToken } from './helpers/fakeHuawei.js';
 
@@ -146,4 +152,33 @@ test('every message exists in the four languages, placeholders filled', () => {
   for (const language of LANGUAGES) {
     assert.ok(filled[language].includes('Watch') && !filled[language].includes('{'));
   }
+});
+
+test('the token request carries a deadline, and a body cut by it is an error', async () => {
+  let signal;
+  const payload = await refreshAccessToken({
+    clientId: 'id',
+    clientSecret: 'secret',
+    refreshToken: 'rt',
+    fetchImpl: async (url, init) => {
+      signal = init.signal;
+      return { ok: true, status: 200, json: async () => ({ access_token: 'AT' }) };
+    },
+  });
+  assert.equal(payload.access_token, 'AT');
+  assert.ok(signal instanceof AbortSignal);
+
+  const cut = refreshAccessToken({
+    clientId: 'id',
+    clientSecret: 'secret',
+    refreshToken: 'rt',
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => {
+        throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+      },
+    }),
+  });
+  await assert.rejects(cut, { name: 'TimeoutError' });
 });
