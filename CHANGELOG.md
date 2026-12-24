@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-24
+
 ### Fixed
 
 - A Huawei sign-in server that never answers no longer blocks the integration for up to five minutes: every token request now gives up after 15 seconds.
@@ -31,5 +33,6 @@ the notes of the version's GitHub Release.
 - Configuration actions: test the connection, synchronize now, sign out.
 - English, French, German and Spanish.
 
-[Unreleased]: https://github.com/gboulvin/Gladys-Huawei-Health/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/gboulvin/Gladys-Huawei-Health/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/gboulvin/Gladys-Huawei-Health/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/gboulvin/Gladys-Huawei-Health/releases/tag/v1.0.1
