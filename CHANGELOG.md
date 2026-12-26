@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-26
+
 ### Security
 
 - Runtime dependency `ws` updated to 8.23.4 (GHSA-37g9-w4hg-h9qr: memory exhaustion through unbounded automatic pong replies).
@@ -41,6 +43,7 @@ the notes of the version's GitHub Release.
 - Configuration actions: test the connection, synchronize now, sign out.
 - English, French, German and Spanish.
 
-[Unreleased]: https://github.com/gboulvin/Gladys-Huawei-Health/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/gboulvin/Gladys-Huawei-Health/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/gboulvin/Gladys-Huawei-Health/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/gboulvin/Gladys-Huawei-Health/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/gboulvin/Gladys-Huawei-Health/releases/tag/v1.0.1
