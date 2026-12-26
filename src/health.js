@@ -43,9 +43,23 @@ function round(value, digits = 1) {
   return Math.round(Number(value) * factor) / factor;
 }
 
+// Date formatters hold native memory the GC does not see: build each one once
+// (per locale, options and time zone) and reuse it, instead of at every call.
+const formatters = new Map();
+
+function formatter(locale, options) {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let cached = formatters.get(key);
+  if (!cached) {
+    cached = new Intl.DateTimeFormat(locale, options);
+    formatters.set(key, cached);
+  }
+  return cached;
+}
+
 /** `yyyyMMdd` of an instant, in a time zone. */
 export function dayString(time, timeZone) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
+  const parts = formatter('en-CA', {
     timeZone,
     year: 'numeric',
     month: '2-digit',
@@ -57,7 +71,7 @@ export function dayString(time, timeZone) {
 
 /** `+0100`-style offset of a time zone at an instant, as Huawei expects it. */
 export function utcOffset(time, timeZone) {
-  const name = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
+  const name = formatter('en-US', { timeZone, timeZoneName: 'longOffset' })
     .formatToParts(new Date(time))
     .find((part) => part.type === 'timeZoneName').value;
   const match = name.match(/GMT([+-])(\d{2}):(\d{2})/);
@@ -69,7 +83,7 @@ export function clockTime(time, timeZone) {
   if (!time) {
     return undefined;
   }
-  return new Intl.DateTimeFormat('en-GB', {
+  return formatter('en-GB', {
     timeZone,
     hour: '2-digit',
     minute: '2-digit',
